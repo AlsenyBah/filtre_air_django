@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Suivi des filtres à air</title> <!-- Titre de la page -->
+    <!-- Lien vers le CSS personnalisé -->
+    <link rel="stylesheet" href="{% static 'filtre_app/style.css' %}">
+</head>
+<body>
+    <!-- Titre principal -->
+    <h1>Suivi des filtres à air</h1>
+
+    <!-- Boucle pour chaque filtre -->
+    {% for filtre in filtres %}
+        <div class="filtre-card">
+            <!-- Informations principales du filtre -->
+            <h2>{{ filtre.nom }} - {{ filtre.marque }}</h2>
+            <p><strong>Type :</strong> {{ filtre.type_filtre }}</p>
+            <p><strong>Capacité :</strong> {{ filtre.capacite }} m³/h</p>
+            <p><strong>Date d'installation :</strong> {{ filtre.date_installation }}</p>
+
+            <!-- Liste des capteurs associés au filtre -->
+            <h3>Capteurs :</h3>
+            <ul>
+                {% for capteur in filtre.capteurs.all %}
+                    <li>
+                         {{ capteur.temperature }} °C - {{ capteur.humidite }} % 
+                        ({{ capteur.date_lecture }})
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+
+</body>
+</html>
