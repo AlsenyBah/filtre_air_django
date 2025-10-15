@@ -1,19 +1,29 @@
 from django.contrib import admin
 from .models import FiltreAir, Capteur
 
+# ---------------------------------------------
+# Admin pour le modèle FiltreAir
+# Permet de gérer les filtres dans l'interface admin
+# ---------------------------------------------
 class FiltreAirAdmin(admin.ModelAdmin):
-    list_display = ("nom", "marque", "type_filtre", "capacite", "date_installation") 
-    search_fields = ("nom", "marque", "type_filtre")
-    list_filter = ("marque", "type_filtre", "date_installation")
+    # Champs affichés dans la liste des filtres
+    list_display = ('nom', 'marque', 'type_filtre', 'etat', 'vitesse')
+    # Possibilité de filtrer les filtres par état ou type
+    list_filter = ('etat', 'type_filtre', 'marque')
+    # Champs sur lesquels on peut chercher
+    search_fields = ('nom', 'marque', 'type_filtre')
+
+# ---------------------------------------------
+# Admin pour le modèle Capteur
+# Permet de visualiser les relevés de capteurs
+# ---------------------------------------------
 class CapteurAdmin(admin.ModelAdmin):
-    list_display = ("filtre", "temperature", "humidite", "date_lecture")
-    search_fields = ("filtre__nom",)
-    list_filter = ("date_lecture",)
+    list_display = ('filtre', 'date_lecture', 'temperature', 'humidite')
+    list_filter = ('filtre',)
+    search_fields = ('filtre__nom',)
 
-
-
-
-
-# Register your models here.
+# ---------------------------------------------
+# Enregistrement des modèles avec leurs Admin
+# ---------------------------------------------
 admin.site.register(FiltreAir, FiltreAirAdmin)
 admin.site.register(Capteur, CapteurAdmin)

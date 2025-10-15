@@ -1,0 +1,36 @@
+{% extends 'filtre_app/base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2>Dashboard des Filtres</h2>
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Marque</th>
+                <th>Type</th>
+                <th>État</th>
+                <th>Vitesse</th>
+                <th>Détails</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for filtre in filtres %}
+            <tr>
+                <td>{{ filtre.nom }}</td>
+                <td>{{ filtre.marque }}</td>
+                <td>{{ filtre.type_filtre }}</td>
+                <td>
+                    <button class="{% if filtre.etat %}on{% else %}off{% endif %}">
+                        {% if filtre.etat %}ON{% else %}OFF{% endif %}
+                    </button>
+                </td>
+                <td>{{ filtre.vitesse }}</td>
+                <td><a href="{% url 'filtre_detail' filtre.id %}">Voir</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

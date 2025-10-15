@@ -1,0 +1,43 @@
+{% extends 'filtre_app/base.html' %}
+{% block title %}Gestion des Filtres{% endblock %}
+
+{% block content %}
+<h2>Gestion des Filtres</h2>
+
+<div class="card">
+    <form method="post">{% csrf_token %}
+        <input type="text" name="nom" placeholder="Nom du filtre" required>
+        <input type="text" name="marque" placeholder="Marque" required>
+        <input type="text" name="type_filtre" placeholder="Type" required>
+        <button type="submit">Ajouter</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Filtres existants</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Marque</th>
+                <th>Type</th>
+                <th>État</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for filtre in filtres %}
+            <tr>
+                <td>{{ filtre.nom }}</td>
+                <td>{{ filtre.marque }}</td>
+                <td>{{ filtre.type_filtre }}</td>
+                <td>{{ filtre.etat|yesno:"ON,OFF" }}</td>
+                <td>
+                    <a href="{% url 'filtre_detail' filtre.id %}">Voir / Modifier</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

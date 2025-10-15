@@ -1,38 +1,35 @@
 from django.db import models
 
 # -------------------------
-# Model côté ONE : FiltreAir (entité FiltreAir)
-# Chaque filtre peut avoir plusieurs capteurs (relation One-to-Many)
+# Modèle FiltreAir
 # -------------------------
 class FiltreAir(models.Model):
-    nom = models.CharField(max_length=100)  # Nom du filtre (ex: "HEPA-2000")
-    marque = models.CharField(max_length=100)  # Marque du filtre (ex: "Dyson")
-    type_filtre = models.CharField(max_length=100)  # Type de filtre (HEPA, charbon actif, etc.)
-    capacite = models.IntegerField(help_text="Capacité en m3/h")  # Capacité de traitement d'air
-    date_installation = models.DateField()  # Date d'installation du filtre
+    """
+    Représente un filtre d'air dans le système
+    """
+    nom = models.CharField(max_length=100, help_text="Nom du filtre")
+    marque = models.CharField(max_length=100, help_text="Marque du filtre")
+    type_filtre = models.CharField(max_length=50, help_text="Type du filtre (HEPA, charbon, etc.)")
+    emplacement = models.CharField(max_length=100, blank=True, null=True, help_text="Emplacement du filtre")
+    date_installation = models.DateField(blank=True, null=True, help_text="Date d'installation du filtre")
+    etat = models.BooleanField(default=False, help_text="État du ventilateur (ON/OFF)")
+    vitesse = models.IntegerField(default=0, help_text="Vitesse du ventilateur (0-100%)")
 
     def __str__(self):
-        # Affichage lisible dans l'admin ou le shell
         return f"{self.nom} ({self.marque})"
 
 
 # -------------------------
-# Model côté MANY : Capteur (entité Capteur)
-# Chaque capteur appartient à un seul filtre
+# Modèle Capteur
 # -------------------------
 class Capteur(models.Model):
-    filtre = models.ForeignKey(
-        FiltreAir, 
-        on_delete=models.CASCADE,   # Si le filtre est supprimé, tous ses capteurs le sont aussi
-        related_name="capteurs"    # Permet d'accéder aux capteurs depuis l'objet FiltreAir
-    )
-    temperature = models.FloatField()  # Température mesurée par le capteur en °C
-    humidite = models.FloatField()     # Humidité mesurée par le capteur en %
-    date_lecture = models.DateTimeField()  # Date et heure de la lecture du capteur
+    """
+    Représente un capteur associé à un filtre
+    """
+    filtre = models.ForeignKey(FiltreAir, on_delete=models.CASCADE, related_name="capteurs")
+    date_lecture = models.DateTimeField(auto_now_add=True, help_text="Date et heure de lecture")
+    temperature = models.FloatField(help_text="Température mesurée en °C")
+    humidite = models.FloatField(help_text="Humidité mesurée en %")
 
     def __str__(self):
-        # Affichage lisible dans l'admin ou le shell
-        return f"{self.temperature}°C - {self.humidite}%"
-
-
-# Create your models here.
+        return f"Capteur du filtre {self.filtre.nom} le {self.date_lecture}"
