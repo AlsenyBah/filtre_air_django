@@ -1,36 +1,27 @@
-{% extends 'filtre_app/base.html' %}
+{% extends "filtre_app/base.html" %}
 {% block title %}Dashboard{% endblock %}
-
 {% block content %}
-<h2>Dashboard des Filtres</h2>
-<div class="card">
-    <table>
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Marque</th>
-                <th>Type</th>
-                <th>État</th>
-                <th>Vitesse</th>
-                <th>Détails</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for filtre in filtres %}
-            <tr>
-                <td>{{ filtre.nom }}</td>
-                <td>{{ filtre.marque }}</td>
-                <td>{{ filtre.type_filtre }}</td>
-                <td>
-                    <button class="{% if filtre.etat %}on{% else %}off{% endif %}">
-                        {% if filtre.etat %}ON{% else %}OFF{% endif %}
-                    </button>
-                </td>
-                <td>{{ filtre.vitesse }}</td>
-                <td><a href="{% url 'filtre_detail' filtre.id %}">Voir</a></td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Dashboard</h1>
+  <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalFiltre">+ Filtre</button>
+</div>
+
+<div id="filtres-container" class="row"></div>
+
+<!-- Modal add -->
+<div class="modal fade" id="modalFiltre" tabindex="-1">
+  <div class="modal-dialog">
+    <form id="form-ajout-filtre" class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Nouveau filtre</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label>Nom</label><input name="nom" class="form-control" required></div>
+        <div class="mb-2"><label>Marque</label><input name="marque" class="form-control"></div>
+        <div class="mb-2"><label>Type</label><input name="type_filtre" class="form-control"></div>
+        <div class="mb-2"><label>Emplacement</label><input name="emplacement" class="form-control"></div>
+        <div class="mb-2"><label>Capacité</label><input name="capacite" class="form-control"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+    </form>
+  </div>
 </div>
 {% endblock %}

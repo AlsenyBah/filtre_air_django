@@ -1,77 +1,10 @@
-{% extends 'filtre_app/base.html' %}
-{% block title %}Détail Filtre{% endblock %}
-
+{% extends "filtre_app/base.html" %}
+{% block title %}Détail filtre{% endblock %}
 {% block content %}
-<h2>Détail du Filtre : {{ filtre.nom }}</h2>
-
-<div class="card">
-    <p><strong>Nom :</strong> {{ filtre.nom }}</p>
-    <p><strong>Marque :</strong> {{ filtre.marque }}</p>
-    <p><strong>Type :</strong> {{ filtre.type_filtre }}</p>
-    <p><strong>Emplacement :</strong> {{ filtre.emplacement }}</p>
-    <p><strong>Date installation :</strong> {{ filtre.date_installation }}</p>
-
-    <p><strong>État ventilateur :</strong>
-        <button id="btnEtat" class="{% if filtre.etat %}on{% else %}off{% endif %}">
-            {% if filtre.etat %}ON{% else %}OFF{% endif %}
-        </button>
-    </p>
-
-    <p><strong>Vitesse :</strong>
-        <input type="range" min="0" max="100" value="{{ filtre.vitesse }}" id="sliderVitesse">
-        <span id="valVitesse">{{ filtre.vitesse }}</span>
-    </p>
+<div id="filtre-detail-container">
+  <h2 id="filtre-nom"></h2>
+  <p id="filtre-info"></p>
+  <canvas id="graph-capteur" width="600" height="240"></canvas>
+  <div class="mt-3"><button id="btn-refresh" class="btn btn-outline-secondary">Actualiser</button></div>
 </div>
-
-<div class="card">
-    <h3>Données Capteur</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Date / Heure</th>
-                <th>Température (°C)</th>
-                <th>Humidité (%)</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for capteur in capteurs %}
-            <tr>
-                <td>{{ capteur.date_lecture }}</td>
-                <td>{{ capteur.temperature }}</td>
-                <td>{{ capteur.humidite }}</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    const btnEtat = document.getElementById('btnEtat');
-    const slider = document.getElementById('sliderVitesse');
-    const valVitesse = document.getElementById('valVitesse');
-    let etat = btnEtat.classList.contains('on');
-
-    btnEtat.addEventListener('click', async function() {
-        etat = !etat;
-        await fetch(`/api/filtres/{{ filtre.id }}/`, {
-            method: 'PATCH',
-            headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({etat: etat})
-        });
-        btnEtat.textContent = etat ? 'ON' : 'OFF';
-        btnEtat.className = etat ? 'on' : 'off';
-    });
-
-    slider.addEventListener('input', async function() {
-        const vitesse = parseInt(slider.value);
-        valVitesse.textContent = vitesse;
-        await fetch(`/api/filtres/{{ filtre.id }}/`, {
-            method: 'PATCH',
-            headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({vitesse: vitesse})
-        });
-    });
-});
-</script>
 {% endblock %}

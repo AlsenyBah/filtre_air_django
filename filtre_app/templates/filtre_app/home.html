@@ -1,9 +1,12 @@
 {% extends 'filtre_app/base.html' %}
-{% block title %}Accueil{% endblock %}
+{% block title %}Accueil - Filtre Air{% endblock %}
 
 {% block content %}
 <div class="card">
-    <h2>Bienvenue sur le Projet Filtre Air</h2>
-    <p>Vous pouvez consulter vos filtres, gérer leur état et visualiser les données capteurs.</p>
+  <div class="card-body">
+    <h3>Bienvenue</h3>
+    <p>Accédez au dashboard pour visualiser et contrôler vos filtres.</p>
+    <a class="btn btn-primary" href="{% url 'filtre_app:dashboard' %}">Aller au dashboard</a>
+  </div>
 </div>
 {% endblock %}

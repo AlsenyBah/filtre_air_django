@@ -1,0 +1,11 @@
+{% extends 'filtre_app/base.html' %}
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+  <h1>Bienvenue sur Filtre Air</h1>
+  <p class="lead">Surveillez et contrôlez vos filtres depuis cette interface.</p>
+  <a href="{% url 'gestion_filtres' %}" class="btn btn-primary btn-lg mt-3">Voir les filtres</a>
+  <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg mt-3 ms-2">Dashboard</a>
+</div>
+{% endblock %}

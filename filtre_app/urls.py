@@ -1,24 +1,23 @@
-from django.urls import path, include
-from rest_framework import routers
-from .views import (
-    FiltreAirViewSet, CapteurViewSet,
-    home, dashboard, gestion_filtres, filtre_detail
-)
+from django.urls import path
+from . import views
 
-# -------------------------
-# Route API pour DRF
-# -------------------------
-router = routers.DefaultRouter()
-router.register(r'filtres', FiltreAirViewSet)
-router.register(r'capteurs', CapteurViewSet)
+app_name = "filtre_app"
 
-# -------------------------
-# Routes front-end
-# -------------------------
 urlpatterns = [
-    path('', home, name='home'),  # Accueil
-    path('dashboard/', dashboard, name='dashboard'),
-    path('gestion/', gestion_filtres, name='gestion_filtres'),
-    path('filtre/<int:filtre_id>/', filtre_detail, name='filtre_detail'),
-    path('api/', include(router.urls)),  # API
+    # UI
+    path("", views.dashboard, name="dashboard"),
+    path("wifi/", views.wifi_config_page, name="wifi_config"),
+
+    # API filtres
+    path("api/filtres/", views.filtre_list_create, name="filtre_list_create"),
+    path("api/filtres/<int:pk>/", views.filtre_detail, name="filtre_detail"),
+    path("api/filtres/<int:pk>/simulated_data/", views.simulated_data, name="simulated_data"),
+
+    # ESP
+    path("api/filtres/<int:pk>/esp_update/", views.esp_update, name="esp_update"),
+
+    # Wi-Fi proxy
+    path("api/scan_wifi/", views.scan_wifi, name="scan_wifi"),
+    path("api/connect_wifi/", views.connect_wifi, name="connect_wifi"),
+    path("api/disconnect_wifi/", views.disconnect_wifi, name="disconnect_wifi"),
 ]
