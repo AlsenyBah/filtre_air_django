@@ -1,15 +1,15 @@
+# filtre_app/admin.py
 from django.contrib import admin
-from .models import FiltreAir, Capteur
+from .models import FiltreAir, CapteurLecture
 
 @admin.register(FiltreAir)
 class FiltreAirAdmin(admin.ModelAdmin):
-    list_display = ("nom","marque","type_filtre","etat","vitesse")
-    list_filter = ("etat","type_filtre")
-    search_fields = ("nom","marque")
+    list_display = ('id', 'nom', 'marque', 'type_filtre', 'etat', 'vitesse', 'capacite', 'unite_capacite', 'esp_ip')
+    list_editable = ('etat', 'vitesse')
+    search_fields = ('nom', 'marque', 'emplacement', 'esp_ip')
 
-@admin.register(Capteur)
-class CapteurAdmin(admin.ModelAdmin):
-    list_display = ("filtre","date_lecture","temperature","humidite")
-    list_filter = ("filtre",)
-    date_hierarchy = "date_lecture"
-    search_fields = ("filtre__nom","filtre__marque")
+@admin.register(CapteurLecture)
+class CapteurLectureAdmin(admin.ModelAdmin):
+    list_display = ('id', 'filtre', 'date_lecture', 'temperature', 'humidite')
+    list_filter = ('filtre',)
+    readonly_fields = ('date_lecture',)

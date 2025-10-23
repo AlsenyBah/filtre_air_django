@@ -1,19 +1,46 @@
-{% extends "filtre_app/base.html" %}
-{% block title %}Wi‑Fi{% endblock %}
+{% extends 'filtre_app/base.html' %}
+{% load static %}
+{% block title %}Wi-Fi configuration{% endblock %}
 {% block content %}
-<h2>Configuration Wi‑Fi</h2>
-<div class="card p-3">
-  <div class="mb-3">
-    <button id="btn-scan" class="btn btn-primary">Scanner</button>
-    <button id="btn-disconnect" class="btn btn-danger ms-2">Déconnecter</button>
+<h1>Configurer Wi-Fi de l'ESP</h1>
+<p>Scanner le réseau Wi-Fi de l'ESP (doit être en mode AP)</p>
+<div id="wifiMessage"></div>
+<form id="wifiForm">
+  <div class="mb-2">
+    <label>SSID</label>
+    <select id="ssid" class="form-select"></select>
   </div>
-  <form id="wifi-form" class="row g-2">
-    <div class="col-md-8">
-      <select id="ssid" class="form-select"><option>— Scanner d'abord —</option></select>
-    </div>
-    <div class="col-md-4"><input id="pwd" type="password" class="form-control" placeholder="Mot de passe"></div>
-    <div class="col-12"><button class="btn btn-success mt-2">Connecter</button></div>
-  </form>
-  <div id="wifi-message" class="mt-3 text-muted"></div>
-</div>
+  <div class="mb-2">
+    <label>Mot de passe</label>
+    <input id="pwd" class="form-control" type="password">
+  </div>
+  <button class="btn btn-primary" type="submit">Connecter l'ESP</button>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadScan(){
+  const res = await fetch("{% url 'scan_wifi' %}");
+  const list = await res.json();
+  const sel = document.getElementById('ssid');
+  sel.innerHTML = '';
+  if(Array.isArray(list)) {
+    list.forEach(n => {
+      const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o);
+    });
+  } else {
+    sel.innerHTML = '<option>Aucun</option>';
+  }
+}
+document.getElementById('wifiForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const ssid = document.getElementById('ssid').value;
+  const pwd = document.getElementById('pwd').value;
+  const res = await fetch("{% url 'connect_wifi' %}", {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ssid,pwd})});
+  const json = await res.json();
+  document.getElementById('wifiMessage').textContent = json.message || JSON.stringify(json);
+});
+loadScan();
+</script>
 {% endblock %}

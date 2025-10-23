@@ -1,10 +1,58 @@
-{% extends "filtre_app/base.html" %}
-{% block title %}Détail filtre{% endblock %}
+{% extends 'filtre_app/base.html' %}
+{% load static %}
+{% block title %}Détail - {{ filtre.nom }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
 {% block content %}
-<div id="filtre-detail-container">
-  <h2 id="filtre-nom"></h2>
-  <p id="filtre-info"></p>
-  <canvas id="graph-capteur" width="600" height="240"></canvas>
-  <div class="mt-3"><button id="btn-refresh" class="btn btn-outline-secondary">Actualiser</button></div>
+<h1>{{ filtre.nom }}</h1>
+<p>Marque: {{ filtre.marque }} | Emplacement: {{ filtre.emplacement }}</p>
+
+<div class="row mb-3">
+  <!-- Contrôles -->
+  <div class="col-md-4">
+    <div class="card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <button id="btnEtat" class="btn {% if filtre.etat %}btn-success{% else %}btn-danger{% endif %}">
+          {% if filtre.etat %}ON{% else %}OFF{% endif %}
+        </button>
+        <div>
+          <label>Vitesse: <span id="valVitesse">{{ filtre.vitesse }}</span>%</label>
+          <input id="sliderVitesse" type="range" min="0" max="100" value="{{ filtre.vitesse }}">
+        </div>
+      </div>
+
+      <h6>Dernières lectures</h6>
+      <ul class="list-group" style="max-height:200px; overflow-y:auto;">
+        {% for c in capteurs %}
+          <li class="list-group-item py-1">
+            {{ c.date_lecture|date:"H:i d/m" }} - {{ c.temperature }}°C / {{ c.humidite }}%
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Graphique compact -->
+  <div class="col-md-8">
+    <div class="card p-3 mb-3">
+      <canvas id="chartTempHum" style="height:250px;"></canvas>
+    </div>
+  </div>
 </div>
+
+<!-- JSON data pour JS -->
+{{ capteurs|json_script:"capteurs-data" }}
+{{ filtre.id|json_script:"filter-id" }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'filtre_app/js/filtre.js' %}"></script>
+<script>
+  const FILTER_ID = JSON.parse(document.getElementById('filter-id').textContent);
+  const CAPTEURS_DATA = JSON.parse(document.getElementById('capteurs-data').textContent);
+</script>
 {% endblock %}

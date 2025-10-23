@@ -1,0 +1,6 @@
+/* style.css - esthétique simple */
+body { background: #f8f9fa; font-family: Inter, Arial, sans-serif; }
+.card { border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+.toggle-etat { min-width: 72px; }
+.filtre-vitesse { font-weight: 600; }
+.vitesse-slider { width: 100%; }

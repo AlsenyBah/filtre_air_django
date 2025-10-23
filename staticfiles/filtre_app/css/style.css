@@ -1,0 +1,8 @@
+body { font-family: Arial, sans-serif; margin: 20px; }
+header h1 { margin-bottom: 5px; }
+nav a { margin-right: 10px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { padding: 5px; text-align: center; border: 1px solid #333; }
+.btn { padding: 5px 10px; cursor: pointer; }
+.btn-success { background-color: green; color: white; }
+.btn-danger { background-color: red; color: white; }

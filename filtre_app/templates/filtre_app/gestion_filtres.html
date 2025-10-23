@@ -1,18 +1,71 @@
-{% extends "filtre_app/base.html" %}
+{% extends 'filtre_app/base.html' %}
+{% load static %}
 {% block title %}Gestion des filtres{% endblock %}
 {% block content %}
-<h2 class="fw-bold mb-3">Gestion des filtres</h2>
-<table class="table table-striped" id="table-filtres">
-    <thead>
-        <tr>
-            <th>Nom</th>
-            <th>Marque</th>
-            <th>Type</th>
-            <th>État</th>
-            <th>Vitesse</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
+<h1>Gestion des filtres</h1>
+
+<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">Ajouter</button>
+
+<table class="table table-striped">
+  <thead><tr><th>#</th><th>Nom</th><th>Marque</th><th>Type</th><th>Esp IP</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for f in filtres %}
+    <tr>
+      <td>{{ f.id }}</td>
+      <td>{{ f.nom }}</td>
+      <td>{{ f.marque }}</td>
+      <td>{{ f.type_filtre }}</td>
+      <td>{{ f.esp_ip }}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ f.id }}">Modifier</button>
+        <form method="post" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="id" value="{{ f.id }}">
+          <button class="btn btn-sm btn-danger" type="submit">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+
+    <!-- edit modal -->
+    <div class="modal fade" id="editModal{{ f.id }}" tabindex="-1">
+      <div class="modal-dialog">
+        <form method="post" class="modal-content">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update">
+          <input type="hidden" name="id" value="{{ f.id }}">
+          <div class="modal-header"><h5 class="modal-title">Modifier</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <input name="nom" class="form-control mb-2" value="{{ f.nom }}">
+            <input name="marque" class="form-control mb-2" value="{{ f.marque }}">
+            <input name="type_filtre" class="form-control mb-2" value="{{ f.type_filtre }}">
+            <input name="emplacement" class="form-control mb-2" value="{{ f.emplacement }}">
+            <input name="capacite" class="form-control mb-2" value="{{ f.capacite }}">
+            <input name="esp_ip" class="form-control mb-2" value="{{ f.esp_ip }}">
+          </div>
+          <div class="modal-footer"><button class="btn btn-success" type="submit">Enregistrer</button></div>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </tbody>
 </table>
+
+<!-- add modal -->
+<div class="modal fade" id="addModal" tabindex="-1"><div class="modal-dialog">
+  <form method="post" class="modal-content">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <div class="modal-header"><h5 class="modal-title">Ajouter filtre</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input name="nom" class="form-control mb-2" placeholder="Nom" required>
+      <input name="marque" class="form-control mb-2" placeholder="Marque">
+      <input name="type_filtre" class="form-control mb-2" placeholder="Type">
+      <input name="emplacement" class="form-control mb-2" placeholder="Emplacement">
+      <input name="capacite" class="form-control mb-2" placeholder="Capacité">
+      <input name="esp_ip" class="form-control mb-2" placeholder="IP de l'ESP (ex: http://192.168.1.50)">
+    </div>
+    <div class="modal-footer"><button class="btn btn-success">Ajouter</button></div>
+  </form>
+</div></div>
 {% endblock %}
