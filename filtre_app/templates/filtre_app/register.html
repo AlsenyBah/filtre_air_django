@@ -1,0 +1,48 @@
+{% extends 'filtre_app/base.html' %}
+{% load static %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+                <h4 class="mb-0">Créer un compte</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Nom d'utilisateur</label>
+                        <input type="text" name="username" class="form-control" id="id_username" required 
+                               maxlength="150" autofocus>
+                        <div class="form-text">
+                            150 caractères maximum. Lettres, chiffres et @/./+/-/_ uniquement.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label">Mot de passe</label>
+                        <input type="password" name="password1" class="form-control" id="id_password1" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">Confirmation du mot de passe</label>
+                        <input type="password" name="password2" class="form-control" id="id_password2" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-2">Créer le compte</button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <p class="mb-0">Déjà un compte ? 
+                        <a href="{% url 'login' %}" class="text-decoration-none">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

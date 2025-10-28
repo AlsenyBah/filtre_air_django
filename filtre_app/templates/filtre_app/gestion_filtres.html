@@ -1,0 +1,180 @@
+{% extends 'filtre_app/base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Filtres{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Gestion des Filtres</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        Ajouter un Filtre
+    </button>
+</div>
+
+{% if filtres %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Marque</th>
+                <th>Type</th>
+                <th>Emplacement</th>
+                <th>ESP IP</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for filtre in filtres %}
+            <tr>
+                <td>{{ filtre.id }}</td>
+                <td>{{ filtre.nom }}</td>
+                <td>{{ filtre.marque|default:"-" }}</td>
+                <td>{{ filtre.type_filtre|default:"-" }}</td>
+                <td>{{ filtre.emplacement }}</td>
+                <td>
+                    {% if filtre.esp_ip %}
+                        <span class="text-success">{{ filtre.esp_ip }}</span>
+                    {% else %}
+                        <span class="text-muted">Non configuré</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ filtre.id }}">
+                            Modifier
+                        </button>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="{{ filtre.id }}">
+                            <button class="btn btn-danger" type="submit" onclick="return confirm('Supprimer ce filtre ?')">
+                                Supprimer
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+
+            <!-- Modal Modification -->
+            <div class="modal fade" id="editModal{{ filtre.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="id" value="{{ filtre.id }}">
+                            
+                            <div class="modal-header">
+                                <h5 class="modal-title">Modifier le Filtre</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Nom</label>
+                                    <input type="text" name="nom" class="form-control" value="{{ filtre.nom }}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Marque</label>
+                                    <input type="text" name="marque" class="form-control" value="{{ filtre.marque }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Type de Filtre</label>
+                                    <input type="text" name="type_filtre" class="form-control" value="{{ filtre.type_filtre }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Emplacement</label>
+                                    <input type="text" name="emplacement" class="form-control" value="{{ filtre.emplacement }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Capacité</label>
+                                    <input type="number" name="capacite" class="form-control" value="{{ filtre.capacite }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Adresse ESP</label>
+                                    <input type="text" name="esp_ip" class="form-control" value="{{ filtre.esp_ip }}" 
+                                           placeholder="http://192.168.1.100">
+                                </div>
+                            </div>
+                            
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-success">Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <h3 class="text-muted">Aucun filtre configuré</h3>
+    <p class="text-muted">Ajoutez votre premier filtre pour commencer.</p>
+</div>
+{% endif %}
+
+<!-- Modal Ajout -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un Filtre</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nom</label>
+                        <input type="text" name="nom" class="form-control" placeholder="Nom du filtre" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Marque</label>
+                        <input type="text" name="marque" class="form-control" placeholder="Marque">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Type de Filtre</label>
+                        <input type="text" name="type_filtre" class="form-control" placeholder="Type">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Emplacement</label>
+                        <input type="text" name="emplacement" class="form-control" placeholder="Emplacement">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Capacité</label>
+                        <input type="number" name="capacite" class="form-control" value="100">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Adresse ESP (optionnel)</label>
+                        <input type="text" name="esp_ip" class="form-control" 
+                               placeholder="http://192.168.1.100">
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

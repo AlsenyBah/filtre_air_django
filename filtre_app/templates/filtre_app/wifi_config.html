@@ -1,0 +1,192 @@
+{% extends 'filtre_app/base.html' %}
+{% load static %}
+
+{% block title %}Configuration Wi-Fi ESP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Configuration Wi-Fi ESP</h1>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">← Retour</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <!-- Scanner les réseaux -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Scanner les réseaux Wi-Fi</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Scanne les réseaux Wi-Fi disponibles via l'ESP32.
+                    L'ESP doit être en mode Point d'Accès (AP).
+                </p>
+                <button id="btnScan" class="btn btn-primary w-100">
+                    Scanner les réseaux
+                </button>
+                
+                <div id="scanResult" class="mt-3" style="display: none;">
+                    <label class="form-label">Réseaux disponibles:</label>
+                    <select id="wifiList" class="form-select" size="5">
+                        <!-- Les réseaux seront ajoutés ici -->
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connexion manuelle -->
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Connexion manuelle</h5>
+            </div>
+            <div class="card-body">
+                <form id="wifiForm">
+                    <div class="mb-3">
+                        <label for="ssid" class="form-label">Nom du réseau (SSID)</label>
+                        <input type="text" id="ssid" class="form-control" placeholder="Nom de votre Wi-Fi">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <input type="password" id="password" class="form-control" placeholder="Mot de passe Wi-Fi">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        Connecter l'ESP
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <!-- Instructions -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Instructions</h5>
+            </div>
+            <div class="card-body">
+                <h6>Pré-requis:</h6>
+                <ul>
+                    <li>L'ESP32 doit être alimenté</li>
+                    <li>Se connecter au point d'accès: <strong>FiltreAir_Config</strong></li>
+                    <li>OU vérifier que l'ESP répond sur: <code>192.168.4.1</code></li>
+                </ul>
+
+                <h6>Étapes:</h6>
+                <ol>
+                    <li>Cliquez sur "Scanner les réseaux"</li>
+                    <li>Sélectionnez votre réseau Wi-Fi</li>
+                    <li>Entrez le mot de passe</li>
+                    <li>Cliquez sur "Connecter l'ESP"</li>
+                    <li>L'ESP va redémarrer et se connecter</li>
+                </ol>
+
+                <div class="alert alert-warning">
+                    <strong>Note:</strong> Après connexion, l'ESP perdra son point d'accès 
+                    et sera accessible via votre réseau Wi-Fi local.
+                </div>
+
+                <!-- Statut de connexion -->
+                <div id="connectionStatus" class="mt-3">
+                    <div class="alert alert-info">
+                        <strong>Statut:</strong> Prêt à scanner
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Scanner les réseaux Wi-Fi
+document.getElementById('btnScan').addEventListener('click', async function() {
+    const statusDiv = document.getElementById('connectionStatus');
+    const scanResult = document.getElementById('scanResult');
+    const wifiList = document.getElementById('wifiList');
+    
+    statusDiv.innerHTML = '<div class="alert alert-warning"><strong>Statut:</strong> Scanning en cours...</div>';
+    
+    try {
+        const response = await fetch('/api/wifi/scan/');
+        const networks = await response.json();
+        
+        if (response.ok && Array.isArray(networks)) {
+            wifiList.innerHTML = '';
+            networks.forEach(network => {
+                const option = document.createElement('option');
+                option.value = network;
+                option.textContent = network;
+                wifiList.appendChild(option);
+            });
+            
+            scanResult.style.display = 'block';
+            statusDiv.innerHTML = `<div class="alert alert-success"><strong>Statut:</strong> ${networks.length} réseaux trouvés</div>`;
+            
+            // Remplir automatiquement le champ SSID quand on sélectionne un réseau
+            wifiList.addEventListener('change', function() {
+                document.getElementById('ssid').value = this.value;
+            });
+            
+        } else {
+            throw new Error('Aucun réseau trouvé ou erreur de scan');
+        }
+    } catch (error) {
+        statusDiv.innerHTML = `<div class="alert alert-danger"><strong>Erreur:</strong> ${error.message}</div>`;
+        console.error('Erreur scan:', error);
+    }
+});
+
+// Connexion Wi-Fi
+document.getElementById('wifiForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const ssid = document.getElementById('ssid').value;
+    const password = document.getElementById('password').value;
+    const statusDiv = document.getElementById('connectionStatus');
+    
+    if (!ssid) {
+        statusDiv.innerHTML = '<div class="alert alert-danger"><strong>Erreur:</strong> SSID requis</div>';
+        return;
+    }
+    
+    statusDiv.innerHTML = '<div class="alert alert-warning"><strong>Statut:</strong> Connexion en cours...</div>';
+    
+    try {
+        const response = await fetch('/api/wifi/connect/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                ssid: ssid,
+                pwd: password
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+            statusDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <strong>Succès:</strong> ${result.message}
+                    <br><small>L'ESP va redémarrer et tenter de se connecter à "${ssid}"</small>
+                </div>
+            `;
+            
+            // Vider le formulaire
+            document.getElementById('wifiForm').reset();
+            document.getElementById('scanResult').style.display = 'none';
+            
+        } else {
+            throw new Error(result.message || 'Erreur de connexion');
+        }
+    } catch (error) {
+        statusDiv.innerHTML = `<div class="alert alert-danger"><strong>Erreur:</strong> ${error.message}</div>`;
+        console.error('Erreur connexion:', error);
+    }
+});
+</script>
+{% endblock %}
