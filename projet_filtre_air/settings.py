@@ -21,6 +21,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'filtre_app',
+    #'sslserver',
+    'django_extensions',
 ]
 
 MIDDLEWARE = [

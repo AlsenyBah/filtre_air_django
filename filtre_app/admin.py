@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import FiltreAir, CapteurLecture
+from .models import ESP32Device, FiltreAir, CapteurLecture
 
 # Configuration pour FiltreAir
 class FiltreAirAdmin(admin.ModelAdmin):
@@ -8,7 +8,6 @@ class FiltreAirAdmin(admin.ModelAdmin):
     search_fields = ('nom', 'marque', 'emplacement', 'esp_ip')
     readonly_fields = ('created_at', 'updated_at')
     
-    # Groupement des champs dans l'admin
     fieldsets = (
         ('Informations générales', {
             'fields': ('nom', 'marque', 'type_filtre', 'emplacement')
@@ -33,16 +32,43 @@ class CapteurLectureAdmin(admin.ModelAdmin):
     readonly_fields = ('date_lecture',)
     date_hierarchy = 'date_lecture'
     
-    # Désactiver l'ajout manuel (les lectures viennent seulement de l'ESP)
     def has_add_permission(self, request):
         return False
     
     def has_change_permission(self, request, obj=None):
         return False
 
+# CORRECTION : ESP32DeviceAdmin avec le bon champ 'filtre'
+class ESP32DeviceAdmin(admin.ModelAdmin):
+    list_display = ['filtre', 'name', 'device_token_short', 'is_active', 'created_at', 'last_seen']
+    readonly_fields = ['device_token', 'created_at', 'last_seen', 'access_count']
+    list_filter = ['is_active', 'created_at']
+    search_fields = ['filtre__nom', 'name', 'device_token']
+    
+    def device_token_short(self, obj):
+        return f"{obj.device_token[:15]}..." if obj.device_token else "N/A"
+    device_token_short.short_description = 'Token Device'
+    
+    # Actions personnalisées
+    actions = ['regenerate_tokens', 'deactivate_devices']
+    
+    def regenerate_tokens(self, request, queryset):
+        for device in queryset:
+            device.device_token = None  # Sera regénéré au save()
+            device.session_token = ""
+            device.save()
+        self.message_user(request, f"{queryset.count()} tokens régénérés")
+    regenerate_tokens.short_description = "Régénérer les tokens sélectionnés"
+    
+    def deactivate_devices(self, request, queryset):
+        updated = queryset.update(is_active=False)
+        self.message_user(request, f"{updated} devices désactivés")
+    deactivate_devices.short_description = "Désactiver les devices sélectionnés"
+
 # Enregistrement des models dans l'admin
 admin.site.register(FiltreAir, FiltreAirAdmin)
 admin.site.register(CapteurLecture, CapteurLectureAdmin)
+admin.site.register(ESP32Device, ESP32DeviceAdmin)
 
 # Personnalisation du titre de l'admin
 admin.site.site_header = "Administration Filtre Air"

@@ -1,4 +1,4 @@
-// filtre_app/static/filtre_app/js/filtre.js - VERSION CORRIGÉE
+// filtre_app/static/filtre_app/js/filtre.js 
 console.log('Dashboard Polling HTTP activé');
 
 let pollingIntervals = new Map();
